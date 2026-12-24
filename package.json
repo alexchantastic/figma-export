@@ -1,6 +1,6 @@
 {
   "name": "figma-export",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "A CLI tool to bulk export Figma and FigJam files",
   "scripts": {
     "postinstall": "playwright install chromium",
