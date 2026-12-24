@@ -33,7 +33,9 @@ interface FigmaFolder {
 }
 
 for (const project of allProjects as FigmaFolder[]) {
-  const pendingFiles = project.files.filter((file: FigmaFile) => isForce || !file.downloaded);
+  const pendingFiles = project.files.filter(
+    (file: FigmaFile) => isForce || !file.downloaded,
+  );
   if (pendingFiles.length === 0 || scheduledCount >= limit) {
     continue;
   }
@@ -56,13 +58,28 @@ for (const project of projectsToDownload) {
         await page.goto(`https://www.figma.com/design/${file.key}/`);
 
         // Dismiss "Need to use the desktop app or installed fonts?" dialog if it appears
-        await page.getByRole("button", { name: "Close" }).click({ timeout: 5000 }).catch(() => {});
+        await page
+          .getByRole("button", { name: "Close" })
+          .click({ timeout: 5000 })
+          .catch(() => {});
 
         const downloadPromise = page.waitForEvent("download");
 
         await page.locator("[data-tooltip='main-menu']").click();
-        await page.locator("[aria-controls^='mainMenu.file-menu']").click();
-        await page.getByText("Save local copy…", { exact: true }).click();
+        await page
+          .locator('[id^="mainMenu.file-menu"][id$="-trigger"]')
+          .click();
+
+        const fileMenu = page.locator(
+          '[role="menu"][id^="mainMenu.file-menu-"]:not([id$="-trigger"])',
+        );
+        const saveLocalCopy = fileMenu
+          .getByTestId("menu-v2-scroll")
+          .locator("> ul > li")
+          .nth(2)
+          .getByRole("menuitem")
+          .nth(1);
+        saveLocalCopy.click();
 
         const download = await downloadPromise;
         const suggestedFilename = download.suggestedFilename();
